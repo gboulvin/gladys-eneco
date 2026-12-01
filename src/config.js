@@ -1,45 +1,38 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
-//
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Integration configuration, filled in by the user from the manifest
+// `config_schema` and fetched with `gladys.getConfig()`.
 // -----------------------------------------------------------------------------
 
 // Defaults: they MUST stay consistent with the `default` values declared in the
 // `config_schema` of the manifest.
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  // Supplier margin per kWh, excluding VAT (the "inkoopvergoeding" of the
+  // contract), in euros.
+  markup: 0,
+  // Energy tax per kWh, excluding VAT, in euros.
+  energy_tax: 0,
+  // VAT applied on the market price, the margin and the tax, in percent.
+  vat_percent: 21,
+  // The "cheap price" scene trigger fires when the price including VAT falls
+  // to this level (euros per kWh) or below.
+  cheap_threshold: 0.1,
+  // Seconds between two refreshes of the prices. Gladys polls at most once a
+  // minute: slower intervals are applied by skipping polls.
+  poll_frequency: 900,
 };
 
+const NUMBER_KEYS = ['markup', 'energy_tax', 'vat_percent', 'cheap_threshold', 'poll_frequency'];
+
 /**
- * Merge the user config with the defaults.
+ * Merge the user config with the defaults, forcing numbers (a form can send
+ * strings) and falling back to the default for anything that is not a number.
  * @param {Record<string, unknown>} raw config returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
-  return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
-  };
+  const config = { ...DEFAULT_CONFIG, ...raw };
+  for (const key of NUMBER_KEYS) {
+    const value = raw[key] === '' || raw[key] === null ? NaN : Number(raw[key] ?? NaN);
+    config[key] = Number.isFinite(value) ? value : DEFAULT_CONFIG[key];
+  }
+  return config;
 }

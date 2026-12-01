@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Eneco integration, created from the Gladys JavaScript template.
+- Eneco dynamic contract: hourly Dutch day-ahead prices (EnergyZero), a device with the current and next hour price (VAT included), the `spot-nl` tariff calendar and a delegated `Eneco dynamic contract` template for the energy contracts wizard.
+- Scene triggers `cheap_price_started` and `tomorrow_prices_available`, scene action `refresh_prices`, dashboard widget `dynamic_prices`.
+- Manifest and documentation in English, French, German and Spanish; cover image.
+
+### Changed
+
+- SDK `@gladysassistant/integration-sdk` checked against its latest version (0.16.1, already current).
+
+### Removed
+
+- The template's demo devices, weather driver, example triggers, actions and widget. The Toon thermostat is not supported yet.
 
 [Unreleased]: https://github.com/gboulvin/gladys-eneco/commits/main

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#0b3d3a"/>
+  <rect y="360" width="800" height="174" fill="#082e2c"/>
+  <g fill="#8dc63f">
+    <rect x="80" y="250" width="44" height="110" rx="6"/>
+    <rect x="144" y="190" width="44" height="170" rx="6"/>
+    <rect x="208" y="280" width="44" height="80" rx="6"/>
+    <rect x="272" y="150" width="44" height="210" rx="6"/>
+    <rect x="336" y="220" width="44" height="140" rx="6"/>
+  </g>
+  <path d="M520 90 L430 250 H500 L470 360 L600 190 H525 L560 90 Z" fill="#ffd23f"/>
+  <text x="80" y="460" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="700" fill="#ffffff">Eneco</text>
+  <text x="84" y="505" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#8dc63f">Dynamic contract</text>
+</svg>
