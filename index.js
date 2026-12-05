@@ -7,7 +7,7 @@ import { GladysIntegration, logger } from '@gladysassistant/integration-sdk';
 import { normalizeConfig } from './src/config.js';
 import { currentPrice, priceIntervals } from './src/contract.js';
 import { buildDiscoveredDevices, createPoller } from './src/devices/index.js';
-import { refreshPrices } from './src/devices/dynamicPrice.js';
+import { refreshBelgianCalendar, refreshPrices } from './src/devices/dynamicPrice.js';
 import { SCENE_ACTIONS } from './src/scenes.js';
 import { WIDGETS, refreshWidgets } from './src/widgets.js';
 
@@ -34,6 +34,7 @@ gladys.onPoll(async (device) => {
 gladys.onAction('test_prices', async () => {
   logger.info('Action test_prices -> live request to the price provider');
   const summary = await refreshPrices(gladys, config, { fireEvents: false });
+  await refreshBelgianCalendar(gladys);
   return {
     en: `Prices OK: ${summary.price} €/kWh now, ${summary.hours} hours known.`,
     fr: `Prix OK : ${summary.price} €/kWh actuellement, ${summary.hours} heures connues.`,

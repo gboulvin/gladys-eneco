@@ -10,6 +10,15 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Added
+
+- Belgium: `Eneco dynamic contract (Belgium)` template, priced on the Belgian day-ahead market (Energy-Charts, 15 minutes, 6 % VAT by default), and the `spot-be` tariff calendar fed by the device refresh.
+- Fixed-price templates `Eneco fixed contract (Netherlands)` and `Eneco fixed contract (Belgium)`: your fixed price per kWh + energy tax, then VAT.
+
+### Changed
+
+- `countries` is now `["NL", "BE"]`; the catalog description and the docs name both countries. Gas is not covered: Gladys energy contracts price electricity.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
