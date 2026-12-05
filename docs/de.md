@@ -1,6 +1,6 @@
 # Eneco
 
-Dynamischer Eneco-Stromvertrag für Gladys Assistant: stündliche Strompreise des niederländischen Marktes, Ihr Vertragspreis, Szenen und ein Dashboard-Widget.
+Eneco-Energieverträge für Gladys Assistant in den Niederlanden und Belgien: dynamische und feste Strompreise, Szenen und ein Dashboard-Widget.
 
 ## Installation
 
@@ -14,7 +14,16 @@ Dynamischer Eneco-Stromvertrag für Gladys Assistant: stündliche Strompreise de
 
 ## Verwendung
 
-Das Gerät **Eneco dynamic contract** zeigt den kWh-Preis (inkl. MwSt.) der aktuellen und der nächsten Stunde. Die Integration speist außerdem den Tarifkalender `spot-nl` und bietet die Vorlage **Eneco dynamischer Vertrag** im Assistenten für Energieverträge von Gladys an: Ihr Verbrauch wird stundenweise bewertet.
+Das Gerät **Eneco dynamic contract** zeigt den kWh-Preis (inkl. MwSt.) der aktuellen und der nächsten Stunde am niederländischen Markt. Die Integration speist außerdem die Tarifkalender `spot-nl` (Niederlande, EnergyZero) und `spot-be` (Belgien, Energy-Charts) und bietet im Vertragsassistenten von Gladys vier Vorlagen an, die alle von der Integration berechnet werden:
+
+| Vorlage                              | Land | Preis                                                                           |
+| ------------------------------------ | ---- | ------------------------------------------------------------------------------- |
+| Eneco dynamischer Vertrag            | NL   | Day-Ahead-Markt + Aufschlag + Energiesteuer, dann MwSt. (21 %)                  |
+| Eneco dynamischer Vertrag (Belgien)  | BE   | belgischer Day-Ahead-Markt (15 Minuten) + Aufschlag + Abgaben, dann MwSt. (6 %) |
+| Eneco Festpreisvertrag (Niederlande) | NL   | Ihr Festpreis + Energiesteuer, dann MwSt. (21 %)                                |
+| Eneco Festpreisvertrag (Belgien)     | BE   | Ihr Festpreis + Abgaben, dann MwSt. (6 %)                                       |
+
+Tragen Sie in der Vorlage die Bedingungen Ihres Vertrags ein (Euro pro kWh ohne MwSt.; die MwSt. ist änderbar). Fügen Sie für den belgischen dynamischen Vertrag auch das Eneco-Gerät hinzu: Seine Aktualisierung speist den Kalender `spot-be`.
 
 ## Szenen und Dashboards
 
@@ -24,7 +33,7 @@ Das Gerät **Eneco dynamic contract** zeigt den kWh-Preis (inkl. MwSt.) der aktu
 
 ## Einschränkungen
 
-Diese Version deckt nur den dynamischen Vertrag ab. Der Toon-Thermostat wird noch nicht unterstützt. Die Preise stammen vom Markt, nicht aus Ihrem Eneco-Konto: prüfen Sie Aufschlag und Steuern anhand Ihres Vertrags.
+**Länder:** nur Niederlande (NL) und Belgien (BE). **Nur Strom:** Die Energieverträge von Gladys berechnen Strom, einen Gas- oder anderen Tarif gibt es daher nicht. Der Toon-Thermostat wird noch nicht unterstützt. Die Preise stammen vom Markt oder aus Ihren Eingaben, nicht aus Ihrem Eneco-Konto: Prüfen Sie Aufschlag, Steuern und Abgaben (in Belgien je nach Region verschieden) anhand Ihres Vertrags. Auslöser, Aktion und Widget folgen dem niederländischen Markt.
 
 ## Hilfe
 

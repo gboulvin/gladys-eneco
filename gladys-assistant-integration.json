@@ -3,10 +3,10 @@
   "type": "device",
   "name": "Eneco",
   "description": {
-    "en": "Eneco dynamic energy contract: hourly prices, scenes and dashboard widget",
-    "fr": "Contrat dynamique Eneco : prix horaires, scènes et widget de tableau de bord",
-    "de": "Eneco dynamischer Vertrag: Stundenpreise, Szenen und Dashboard-Widget",
-    "es": "Contrato dinámico Eneco: precios por hora, escenas y widget de panel"
+    "en": "Eneco energy contracts for the Netherlands and Belgium: dynamic and fixed prices",
+    "fr": "Contrats d'énergie Eneco Pays-Bas et Belgique : prix dynamiques et fixes",
+    "de": "Eneco-Energieverträge für die Niederlande und Belgien: dynamische und feste Preise",
+    "es": "Contratos de energía Eneco para Países Bajos y Bélgica: precios dinámicos y fijos"
   },
   "version": "1.1.0",
   "docker_image": "ghcr.io/gboulvin/gladys-eneco:1.1.0",
@@ -348,7 +348,7 @@
       "action_timeout_seconds": 30
     }
   ],
-  "countries": ["NL"],
+  "countries": ["NL", "BE"],
   "energy_contracts": {
     "templates": [
       {
@@ -367,15 +367,111 @@
         "inputs": [
           {
             "key": "markup",
-            "type": "number"
+            "type": "number",
+            "unit": "€/kWh"
           },
           {
             "key": "energy_tax",
-            "type": "number"
+            "type": "number",
+            "unit": "€/kWh"
           },
           {
             "key": "vat_percent",
-            "type": "number"
+            "type": "number",
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "key": "eneco-dynamic-be",
+        "name": {
+          "en": "Eneco dynamic contract (Belgium)",
+          "fr": "Contrat dynamique Eneco (Belgique)",
+          "de": "Eneco dynamischer Vertrag (Belgien)",
+          "es": "Contrato dinámico Eneco (Bélgica)"
+        },
+        "country": "BE",
+        "currency": "EUR",
+        "timezone": "Europe/Brussels",
+        "pricing_mode": "delegated",
+        "version": "1",
+        "inputs": [
+          {
+            "key": "markup",
+            "type": "number",
+            "unit": "€/kWh"
+          },
+          {
+            "key": "energy_tax",
+            "type": "number",
+            "unit": "€/kWh"
+          },
+          {
+            "key": "vat_percent",
+            "type": "number",
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "key": "eneco-fixed-nl",
+        "name": {
+          "en": "Eneco fixed contract (Netherlands)",
+          "fr": "Contrat fixe Eneco (Pays-Bas)",
+          "de": "Eneco Festpreisvertrag (Niederlande)",
+          "es": "Contrato fijo Eneco (Países Bajos)"
+        },
+        "country": "NL",
+        "currency": "EUR",
+        "timezone": "Europe/Amsterdam",
+        "pricing_mode": "delegated",
+        "version": "1",
+        "inputs": [
+          {
+            "key": "price",
+            "type": "number",
+            "unit": "€/kWh"
+          },
+          {
+            "key": "energy_tax",
+            "type": "number",
+            "unit": "€/kWh"
+          },
+          {
+            "key": "vat_percent",
+            "type": "number",
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "key": "eneco-fixed-be",
+        "name": {
+          "en": "Eneco fixed contract (Belgium)",
+          "fr": "Contrat fixe Eneco (Belgique)",
+          "de": "Eneco Festpreisvertrag (Belgien)",
+          "es": "Contrato fijo Eneco (Bélgica)"
+        },
+        "country": "BE",
+        "currency": "EUR",
+        "timezone": "Europe/Brussels",
+        "pricing_mode": "delegated",
+        "version": "1",
+        "inputs": [
+          {
+            "key": "price",
+            "type": "number",
+            "unit": "€/kWh"
+          },
+          {
+            "key": "energy_tax",
+            "type": "number",
+            "unit": "€/kWh"
+          },
+          {
+            "key": "vat_percent",
+            "type": "number",
+            "unit": "%"
           }
         ]
       }
@@ -386,6 +482,12 @@
         "granularity": "thirty_minutes",
         "currency": "EUR",
         "timezone": "Europe/Amsterdam"
+      },
+      {
+        "key": "spot-be",
+        "granularity": "fifteen_minutes",
+        "currency": "EUR",
+        "timezone": "Europe/Brussels"
       }
     ]
   }

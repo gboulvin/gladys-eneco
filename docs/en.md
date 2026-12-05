@@ -1,6 +1,6 @@
 # Eneco
 
-Eneco dynamic energy contract for Gladys Assistant: hourly electricity prices of the Dutch market, your contract price, scenes and a dashboard widget.
+Eneco energy contracts for Gladys Assistant, for the Netherlands and Belgium: dynamic and fixed electricity prices, scenes and a dashboard widget.
 
 ## Installation
 
@@ -14,7 +14,16 @@ Open the **Configuration** tab and enter the terms of your contract: supplier ma
 
 ## Usage
 
-The **Eneco dynamic contract** device shows the price per kWh (VAT included) of the current and of the next hour. The integration also feeds the `spot-nl` tariff calendar and offers the **Eneco dynamic contract** template in the energy contracts wizard of Gladys, so your consumption is priced hour by hour.
+The **Eneco dynamic contract** device shows the price per kWh (VAT included) of the current and of the next hour on the Dutch market. The integration also feeds the `spot-nl` (Netherlands, EnergyZero) and `spot-be` (Belgium, Energy-Charts) tariff calendars, and offers four templates in the energy contracts wizard of Gladys, all priced by the integration:
+
+| Template                           | Country | Price                                                                   |
+| ---------------------------------- | ------- | ----------------------------------------------------------------------- |
+| Eneco dynamic contract             | NL      | day-ahead market + margin + energy tax, then VAT (21 %)                 |
+| Eneco dynamic contract (Belgium)   | BE      | Belgian day-ahead market (15 minutes) + margin + levies, then VAT (6 %) |
+| Eneco fixed contract (Netherlands) | NL      | your fixed price + energy tax, then VAT (21 %)                          |
+| Eneco fixed contract (Belgium)     | BE      | your fixed price + levies, then VAT (6 %)                               |
+
+Fill the inputs of the template with the terms of your contract (euros per kWh excluding VAT; the VAT can be changed). For the Belgian dynamic contract, add the Eneco device too: its refresh feeds the `spot-be` calendar.
 
 ## Scenes and dashboards
 
@@ -24,7 +33,7 @@ The **Eneco dynamic contract** device shows the price per kWh (VAT included) of 
 
 ## Limits
 
-This version covers the dynamic contract only. The Toon thermostat is not supported yet. Prices come from the market, not from your Eneco account: check the margin and taxes against your contract.
+**Countries:** the Netherlands (NL) and Belgium (BE) only. **Electricity only:** Gladys energy contracts price electricity, so there is no gas or other tariff. The Toon thermostat is not supported yet. Prices come from the market or from the figures you enter, not from your Eneco account: check the margin, taxes and levies (which vary by region in Belgium) against your contract. The scene triggers, the action and the widget follow the Dutch market.
 
 ## Help
 

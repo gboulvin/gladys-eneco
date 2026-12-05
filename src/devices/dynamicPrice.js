@@ -13,7 +13,13 @@ import {
   DEVICE_FEATURE_UNITS,
   DEVICE_POLL_FREQUENCIES,
 } from '@gladysassistant/integration-sdk';
-import { fetchMarketPrices, summarize, toCalendarEntries } from '../prices.js';
+import {
+  fetchBelgianPrices,
+  fetchMarketPrices,
+  summarize,
+  toCalendarEntries,
+  toQuarterCalendarEntries,
+} from '../prices.js';
 
 const DEVICE_TYPE = 'dynamic-contract';
 const logger = createLogger({ name: DEVICE_TYPE });
@@ -22,6 +28,7 @@ const logger = createLogger({ name: DEVICE_TYPE });
 const PLATFORM_DEVICE_ID = 'nl';
 
 export const SPOT_CALENDAR = 'spot-nl';
+export const SPOT_CALENDAR_BE = 'spot-be';
 export const CHEAP_PRICE_TRIGGER = 'cheap_price_started';
 export const TOMORROW_PRICES_TRIGGER = 'tomorrow_prices_available';
 
@@ -102,6 +109,7 @@ export const dynamicPrice = {
 
   async onPoll(gladys, config) {
     await refreshPrices(gladys, config, { fireEvents: true });
+    await refreshBelgianCalendar(gladys);
   },
 };
 
@@ -170,4 +178,29 @@ export async function refreshPrices(gladys, config, { fireEvents = false, now = 
   lastHadTomorrow = hasTomorrow;
   lastSummary = summary;
   return summary;
+}
+
+/**
+ * Feed the Belgian `spot-be` calendar the Belgian dynamic template reads.
+ * Best effort: the Dutch device must keep working when this market is down, so
+ * a failure is logged and never thrown.
+ * @returns {Promise<boolean>} whether the calendar was published
+ */
+export async function refreshBelgianCalendar(gladys, { now = Date.now() } = {}) {
+  try {
+    const dayStart = startOfDayAmsterdam(now);
+    const entries = await fetchBelgianPrices(
+      new Date(dayStart - DAY_MS),
+      new Date(dayStart + 3 * DAY_MS),
+    );
+    if (entries.length === 0) {
+      return false;
+    }
+    // The core recalculates the costs reading a changed value by itself.
+    await gladys.publishEnergyCalendar(SPOT_CALENDAR_BE, toQuarterCalendarEntries(entries));
+    return true;
+  } catch (err) {
+    logger.warn(`Belgian prices not refreshed: ${err.message}`);
+    return false;
+  }
 }

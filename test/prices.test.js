@@ -110,3 +110,124 @@ test('currentPrice resolves the price and when it changes', async () => {
     price: null,
   });
 });
+
+// --- Belgium, fixed contracts ------------------------------------------------
+import {
+  parseBelgianPrices,
+  intervalPrice,
+  toQuarterCalendarEntries,
+  fetchBelgianPrices,
+} from '../src/prices.js';
+import { TEMPLATES } from '../src/contract.js';
+
+const QUARTER = HOUR / 4;
+const quarters = [100, 200, 300, 400].map((mwh, i) => ({
+  start: T0 + i * QUARTER,
+  price: mwh / 1000,
+}));
+
+test('parseBelgianPrices converts EUR/MWh to EUR/kWh and drops unusable entries', () => {
+  const body = {
+    unix_seconds: [T0 / 1000, T0 / 1000 + 900, T0 / 1000 + 1, T0 / 1000 + 1800],
+    price: [120, null, 50, -10],
+  };
+  assert.deepEqual(parseBelgianPrices(body), [
+    { start: T0, price: 0.12 },
+    { start: T0 + 2 * QUARTER, price: -0.01 },
+  ]);
+  assert.deepEqual(parseBelgianPrices({}), []);
+});
+
+test('a half hour takes the mean of its two quarter hours', () => {
+  assert.ok(Math.abs(intervalPrice(quarters, T0) - 0.15) < 1e-12);
+  assert.ok(Math.abs(intervalPrice(quarters, T0 + 2 * QUARTER) - 0.35) < 1e-12);
+  assert.equal(intervalPrice(quarters, T0 + 4 * QUARTER), undefined);
+  assert.equal(toQuarterCalendarEntries(quarters).length, 4);
+});
+
+test('the Belgian dynamic template prices from the 15-minute market, with 6 % VAT', async () => {
+  const contract = { template_key: 'eneco-dynamic-be', inputs: { markup: 0.01 } };
+  const intervals = [{ starts_at: new Date(T0).toISOString(), kwh: 2 }];
+  const [{ cost, label }] = await priceIntervals(
+    { contract, intervals },
+    normalizeConfig({ markup: 0.5, vat_percent: 21 }),
+    async () => quarters,
+  );
+  // The Dutch config never leaks in: (0.15 + 0.01 + 0) * 1.06 per kWh.
+  assert.equal(cost, 2 * contractPrice(0.15, { markup: 0.01, energy_tax: 0, vat_percent: 6 }));
+  assert.equal(label, 'Eneco dynamic BE');
+  await assert.rejects(
+    priceIntervals(
+      { contract, intervals: [{ starts_at: new Date(T0 + HOUR).toISOString(), kwh: 1 }] },
+      normalizeConfig(),
+      async () => quarters,
+    ),
+    /No market price/,
+  );
+});
+
+test('the Belgian current price moves every quarter hour', async () => {
+  const result = await currentPrice(
+    { contract: { template_key: 'eneco-dynamic-be', inputs: { vat_percent: 0 } } },
+    normalizeConfig(),
+    T0 + QUARTER + 5,
+    async () => quarters,
+  );
+  assert.equal(result.price, 0.2);
+  assert.equal(result.next_price, 0.3);
+  assert.equal(result.valid_until, new Date(T0 + 2 * QUARTER).toISOString());
+});
+
+test('fixed contracts price kWh x (price + tax) x VAT, and refuse a missing price', async () => {
+  const intervals = [{ starts_at: new Date(T0).toISOString(), kwh: 2 }];
+  for (const [key, vat] of [
+    ['eneco-fixed-nl', 21],
+    ['eneco-fixed-be', 6],
+  ]) {
+    const contract = { template_key: key, inputs: { price: 0.2, energy_tax: 0.05 } };
+    const [{ cost }] = await priceIntervals({ contract, intervals }, normalizeConfig());
+    assert.equal(cost, 2 * contractPrice(0.2, { markup: 0, energy_tax: 0.05, vat_percent: vat }));
+    const current = await currentPrice({ contract }, normalizeConfig());
+    assert.equal(
+      current.price,
+      contractPrice(0.2, { markup: 0, energy_tax: 0.05, vat_percent: vat }),
+    );
+    assert.equal(current.valid_until, undefined);
+    await assert.rejects(
+      priceIntervals({ contract: { template_key: key, inputs: {} }, intervals }, normalizeConfig()),
+      /fixed price/,
+    );
+  }
+});
+
+test('an unknown template is refused, and every template is declared in the manifest', async () => {
+  await assert.rejects(
+    currentPrice({ contract: { template_key: 'nope' } }, normalizeConfig()),
+    /Unknown contract template/,
+  );
+  const { readFile } = await import('node:fs/promises');
+  const manifest = JSON.parse(
+    await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
+  );
+  const declared = manifest.energy_contracts.templates.map((t) => t.key).sort();
+  assert.deepEqual(declared, Object.keys(TEMPLATES).sort());
+});
+
+test('fetchBelgianPrices keeps the requested window and refuses an error status', async () => {
+  const realFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => ({
+      ok: true,
+      json: async () => ({
+        unix_seconds: [T0 / 1000 - 900, T0 / 1000, T0 / 1000 + 900],
+        price: [100, 200, 300],
+      }),
+    });
+    const got = await fetchBelgianPrices(new Date(T0), new Date(T0 + QUARTER));
+    assert.deepEqual(got, [{ start: T0, price: 0.2 }]);
+    globalThis.fetch = async () => ({ ok: false, status: 503 });
+    await assert.rejects(fetchBelgianPrices(new Date(T0), new Date(T0 + HOUR)), /503/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

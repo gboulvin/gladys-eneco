@@ -8,6 +8,7 @@ import {
   CHEAP_PRICE_TRIGGER,
   TOMORROW_PRICES_TRIGGER,
   SPOT_CALENDAR,
+  refreshBelgianCalendar,
   refreshPrices,
   resetState,
 } from '../src/devices/dynamicPrice.js';
@@ -146,4 +147,19 @@ test('fetchMarketPrices reads the HTTP response and refuses an error status', as
   assert.equal((await fetchMarketPrices(new Date(NOW), new Date(NOW + HOUR))).length, 1);
   globalThis.fetch = async () => ({ ok: false, status: 500 });
   await assert.rejects(fetchMarketPrices(new Date(NOW), new Date(NOW + HOUR)), /HTTP 500/);
+});
+
+test('the Belgian calendar is published best effort, never failing the poll', async () => {
+  const gladys = createFakeGladys({ energyCalendars: { 'spot-be': [] } });
+  const first = Math.floor(NOW / 900_000) * 900;
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ unix_seconds: [first, first + 900], price: [100, 200] }),
+  });
+  assert.equal(await refreshBelgianCalendar(gladys, { now: NOW }), true);
+  assert.equal(gladys.fake.publishedEnergyCalendars.length, 1);
+  globalThis.fetch = async () => ({ ok: false, status: 500 });
+  assert.equal(await refreshBelgianCalendar(gladys, { now: NOW }), false);
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({}) });
+  assert.equal(await refreshBelgianCalendar(gladys, { now: NOW }), false);
 });
