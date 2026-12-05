@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
 ### Added
 
 - Belgium: `Eneco dynamic contract (Belgium)` template, priced on the Belgian day-ahead market (Energy-Charts, 15 minutes, 6 % VAT by default), and the `spot-be` tariff calendar fed by the device refresh.
@@ -35,5 +37,6 @@ the notes of the version's GitHub Release.
 
 - The template's demo devices, weather driver, example triggers, actions and widget. The Toon thermostat is not supported yet.
 
-[Unreleased]: https://github.com/gboulvin/gladys-eneco/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-eneco/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/gboulvin/gladys-eneco/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gboulvin/gladys-eneco/releases/tag/v1.1.0
