@@ -10,13 +10,16 @@ const logger = createLogger({ name: 'widgets' });
 export const PRICES_WIDGET = 'dynamic_prices';
 const ACTIONS = { REFRESH: 'refresh' };
 
+// Intl formatters hold native memory the GC does not see: build it once and
+// reuse it rather than creating one at every call.
+const AMSTERDAM_TIME = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Amsterdam',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 // Time of an ISO instant, as the Netherlands read it.
-const timeOf = (iso) =>
-  new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Amsterdam',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+const timeOf = (iso) => AMSTERDAM_TIME.format(new Date(iso));
 
 const euro = (price) => `${price.toFixed(3)} €/kWh`;
 
