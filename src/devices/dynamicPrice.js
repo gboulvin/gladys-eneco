@@ -65,17 +65,21 @@ const priceFeature = (ids, key, name) => ({
   keep_history: true,
 });
 
+// Intl formatters hold native memory the GC does not see: build it once and
+// reuse it rather than creating one at every call.
+const AMSTERDAM_CLOCK = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Amsterdam',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 // Amsterdam midnight, as an instant: the market day starts there.
 function startOfDayAmsterdam(now) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Amsterdam',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(now));
+  const parts = AMSTERDAM_CLOCK.formatToParts(new Date(now));
   const get = (type) => Number(parts.find((part) => part.type === type).value);
   return now - ((get('hour') * 60 + get('minute')) * 60_000 + (now % 60_000));
 }
